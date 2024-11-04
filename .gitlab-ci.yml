@@ -1,0 +1,31 @@
+  workflow:
+    rules:
+      - if: $CI_PIPELINE_SOURCE == "web"
+  stages:
+    - prerequisites
+    - build
+    - deploy
+
+  Get version:
+    stage: prerequisites
+    script:
+      - echo "VERSION=$(yq -r -oj -p xml '.project | select(.groupId == "com.fanap.manaman") | .version ' pom.xml)" > build.env
+    tags:
+      - ${DEV_RUNNER_TAG}
+    artifacts:
+      reports:
+        dotenv: ./build.env
+      expire_in: 5 mins
+
+  Build:
+    stage: build
+    script:
+      - docker build -t $PROJECT_NAME:$IMAGE_TAG . --build-arg MAVEN_PROXY=$PROD_MAVEN_PROXY --build-arg NEXUS_USER=$PROD_NEXUS_USER --build-arg NEXUS_PASS=$PROD_NEXUS_PASS --build-arg VERSION=$VERSION --build-arg MAVEN_HOSTED=$PROD_MAVEN_HOSTED --build-arg PROJECT_NAME=$PROJECT_NAME
+      
+    tags:
+      - ${DEV_RUNNER_TAG}
+    retry: 2 
+    needs:
+     - job: Get version
+    dependencies:
+      - Get version
