@@ -5,7 +5,7 @@
     - prerequisites
     - build
     - deploy
-
+    - prune
   Get version:
     stage: prerequisites
     script:
@@ -17,7 +17,7 @@
         dotenv: ./build.env
       expire_in: 5 mins
 
-  Build:
+  Build Image:
     stage: build
     script:
       - docker build -t $PROJECT_NAME:$IMAGE_TAG . --build-arg MAVEN_PROXY=$PROD_MAVEN_PROXY --build-arg NEXUS_USER=$PROD_NEXUS_USER --build-arg NEXUS_PASS=$PROD_NEXUS_PASS --build-arg VERSION=$VERSION --build-arg MAVEN_HOSTED=$PROD_MAVEN_HOSTED --build-arg PROJECT_NAME=$PROJECT_NAME
@@ -29,3 +29,10 @@
      - job: Get version
     dependencies:
       - Get version
+
+  Prune Image:
+    stage: build
+    script:
+    - docker rmi $PROJECT_NAME:$IMAGE_TAG
+    tags:
+      - ${DEV_RUNNER_TAG}
