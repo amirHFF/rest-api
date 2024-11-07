@@ -31,7 +31,7 @@
       - Get version
 
   Prune Image:
-    stage: build
+    stage: prune
     script:
     - docker rmi $PROJECT_NAME:$IMAGE_TAG
     tags:
