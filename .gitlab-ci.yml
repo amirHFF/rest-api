@@ -6,8 +6,8 @@
     - build
     - deploy
     - prune
-    
-  Get version:
+  
+  Get Version:
     stage: prerequisites
     script:
       - echo "VERSION=$(yq -r -oj -p xml '.project | select(.groupId == "com.fanap.manaman") | .version ' pom.xml)" > build.env
