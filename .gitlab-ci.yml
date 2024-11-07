@@ -26,9 +26,9 @@
       - ${DEV_RUNNER_TAG}
     retry: 2 
     needs:
-     - job: Get version
+     - job: Get Version
     dependencies:
-      - Get version
+      - Get Version
 
   Prune Image:
     stage: prune
