@@ -21,7 +21,6 @@
     stage: build
     script:
       - docker build -t $PROJECT_NAME:$IMAGE_TAG . --build-arg MAVEN_PROXY=$PROD_MAVEN_PROXY --build-arg NEXUS_USER=$PROD_NEXUS_USER --build-arg NEXUS_PASS=$PROD_NEXUS_PASS --build-arg VERSION=$VERSION --build-arg MAVEN_HOSTED=$PROD_MAVEN_HOSTED --build-arg PROJECT_NAME=$PROJECT_NAME
-      
     tags:
       - ${DEV_RUNNER_TAG}
     retry: 2 
