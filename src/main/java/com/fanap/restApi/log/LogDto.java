@@ -6,11 +6,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class LogDto {
+	private String title;
 	private String description;
 	private String referenceId;
 	private String curl;
 	private long timeStamp;
 	private Long executionTime;
+
+	public String getTitle() {
+		return title;
+	}
+
+	public LogDto setTitle(String title) {
+		this.title = title;
+		return this;
+	}
 
 	public String getReferenceId() {
 		return referenceId;

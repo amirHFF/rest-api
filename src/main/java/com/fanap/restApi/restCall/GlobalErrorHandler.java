@@ -26,7 +26,7 @@ public class GlobalErrorHandler implements ResponseErrorHandler {
 					.lines()
 					.collect(Collectors.joining("\n"));
 		} catch (Exception ignored) {
-			body = "";
+			body = ignored.getMessage();
 		}
 		throw new RestClientResponseException(body, response.getStatusCode().value(),
 				String.valueOf(response.getStatusCode().value()), null, null, null);

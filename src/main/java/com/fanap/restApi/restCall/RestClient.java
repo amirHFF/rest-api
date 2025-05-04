@@ -331,7 +331,7 @@ public class RestClient {
 			}
 			long endDate = System.currentTimeMillis();
 
-			logDto.setCurl(null).setExecutionTime(endDate-startDate).setDescription("response received ").setTimeStamp(endDate);
+			logDto.setCurl(null).setExecutionTime(endDate-startDate).setDescription("response received ").setTimeStamp(endDate).setTitle(uri.toString());
 			System.out.println(logDto.toString());
 
 			if (this.responseHeadersConsumer != null) {
