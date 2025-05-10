@@ -1,0 +1,109 @@
+package com.fanap.restApi.restCall;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.http.ConnectionReuseStrategy;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Arrays;
+
+public class RestApiImplementor implements RestApi {
+
+	private PoolingHttpClientConnectionManager poolingHttpClientConnectionManager;
+	private HttpComponentsClientHttpRequestFactory factory;
+	private CloseableHttpClient httpClient;
+	private RequestConfig requestConfig;
+	private HttpClientBuilder httpClientBuilder;
+	private RestTemplate restTemplate;
+
+	@Override
+	public RestApi setPool(PoolingHttpClientConnectionManager poolingHttpClientConnectionManager) {
+		this.poolingHttpClientConnectionManager = poolingHttpClientConnectionManager;
+		return this;
+	}
+
+	@Override
+	public RestApi setRequestConfig(RequestConfig requestConfig) {
+		this.requestConfig = requestConfig;
+		return this;
+	}
+
+	@Override
+	public RestApi setFactory(HttpComponentsClientHttpRequestFactory factory) {
+		this.factory = factory;
+		return this;
+	}
+
+	@Override
+	public RestApi setKeepAlive(int keepAlive) {
+		if (httpClientBuilder == null) {
+			httpClientBuilder = HttpClients.custom().setKeepAliveStrategy((request, response) -> keepAlive);
+		} else
+			httpClientBuilder.setKeepAliveStrategy((request, response) -> keepAlive);
+		return this;
+	}
+
+	@Override
+	public RestApi setConnectionReuse(ConnectionReuseStrategy connectionReuse) {
+		if (httpClientBuilder == null) {
+			httpClientBuilder = HttpClients.custom().setConnectionReuseStrategy(connectionReuse);
+		} else
+			httpClientBuilder.setConnectionReuseStrategy(connectionReuse);
+		return this;
+	}
+
+	@Override
+	public RestApi buildHttpClient() {
+		if (poolingHttpClientConnectionManager == null) {
+			throw new RuntimeException("poolManager is empty");
+		}
+		if (factory == null) {
+			throw new RuntimeException("factory is empty");
+
+		}
+		if (httpClientBuilder == null) {
+			throw new RuntimeException("httpClientBuilder is empty");
+		}
+		httpClient = httpClientBuilder.setConnectionManager(poolingHttpClientConnectionManager)
+				.setDefaultRequestConfig(requestConfig).build();
+		factory.setHttpClient(httpClient);
+		return this;
+	}
+
+	@Override
+	public RestTemplate buildRestTemplate() {
+		if (poolingHttpClientConnectionManager == null) {
+			throw new RuntimeException("poolManager is empty");
+		}
+		if (factory == null) {
+			throw new RuntimeException("factory is empty");
+
+		}
+		if (httpClient == null) {
+			throw new RuntimeException("httpClient is empty");
+		}
+		 restTemplate = new RestTemplate(factory);
+		restTemplate.setErrorHandler(new GlobalErrorHandler());
+
+		MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter = new MappingJackson2HttpMessageConverter();
+		mappingJackson2HttpMessageConverter.setSupportedMediaTypes(Arrays.asList(MediaType.APPLICATION_JSON, MediaType.APPLICATION_OCTET_STREAM));
+		mappingJackson2HttpMessageConverter.setObjectMapper(new ObjectMapper());
+		restTemplate.getMessageConverters().add(mappingJackson2HttpMessageConverter);
+
+		return restTemplate;
+	}
+
+	@Override
+	public RestApi setValidateAfterInactivity(int validateAfterInactivity) {
+		return null;
+	}
+
+}
