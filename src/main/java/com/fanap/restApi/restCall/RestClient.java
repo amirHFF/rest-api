@@ -4,10 +4,15 @@ import com.fanap.restApi.curl.CurlGenerator;
 import com.fanap.restApi.log.LogDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.apache.http.HttpHost;
+import org.apache.http.client.HttpClient;
+import org.apache.http.conn.routing.HttpRoute;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.logging.log4j.ThreadContext;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -22,11 +27,10 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-public class RestClient {
+public class RestClient implements RestClientBuilder {
 
-	private static int defaultConnectTimeout = 0;
-	private static int defaultReadTimeout = 0;
 	private final HttpHeaders headers = new HttpHeaders();
+	private HttpHost httpHost;
 	private final MultiValueMap<String, Object> forms = new LinkedMultiValueMap<>();
 	private final Map<String, List<Object>> queryParams = new HashMap<>();
 	private final Map<String, Object> pathParams = new HashMap<>();
@@ -39,29 +43,22 @@ public class RestClient {
 	private Object body;
 	private Consumer<Throwable> consumer;
 	private BiConsumer<Integer, HttpHeaders> responseHeadersConsumer;
-	private LogDto logDto ;
 
-	private RestClient(String url) {
+	private final LogDto logDto ;
+	private final RestTemplate restTemplate;
+
+	public RestClient(RestTemplate restTemplate , HttpHost httpHost) {
 		logDto = new LogDto();
-		this.url = url;
+		this.httpHost = httpHost;
 		this.objectMapper = new ObjectMapper();
+
+		this.restTemplate= restTemplate;
 	}
 
-	public static RestClient create(String url) {
-		return new RestClient(url);
-	}
-
-	public static void config(int defaultConnectTimeout, int defaultReadTimeout) {
-		RestClient.defaultConnectTimeout = defaultConnectTimeout;
-		RestClient.defaultReadTimeout = defaultReadTimeout;
-	}
-
-	public static int getDefaultReadTimeout() {
-		return defaultReadTimeout;
-	}
-
-	public static void setDefaultReadTimeout(int defaultReadTimeout) {
-		RestClient.defaultReadTimeout = defaultReadTimeout;
+	@Override
+	public RestClientBuilder create(String uri) {
+		this.url = uri;
+		return this;
 	}
 
 	public RestClient setBaseUrl(String baseUrl) {
@@ -267,15 +264,20 @@ public class RestClient {
 		}
 		return this;
 	}
-
+	private HttpClient getHttpClientFromRestTemplate(RestTemplate restTemplate) {
+		if (restTemplate.getRequestFactory() instanceof HttpComponentsClientHttpRequestFactory) {
+			HttpComponentsClientHttpRequestFactory requestFactory =
+					(HttpComponentsClientHttpRequestFactory) restTemplate.getRequestFactory();
+			return requestFactory.getHttpClient();
+		}
+		throw new IllegalStateException("RestTemplate is not configured with Apache HttpClient");
+	}
 	private Object caller(Object type) {
-		if (connectTimeout == 60 && defaultConnectTimeout > 0) {
-			connectTimeout = defaultConnectTimeout;
-		}
-		if (readTimeout == 60 && defaultReadTimeout > 0) {
-			readTimeout = defaultReadTimeout;
-		}
+
 		HttpEntity entity;
+		if (httpHost != null){
+			baseUrl = httpHost.getHostName();
+		}
 		if (this.baseUrl != null) {
 			this.url = this.baseUrl + this.url;
 		}
@@ -307,15 +309,8 @@ public class RestClient {
 		}
 		Object response = null;
 
-		RestTemplate restTemplate = new RestTemplateBuilder().setConnectTimeout(Duration.ofSeconds(connectTimeout)).setReadTimeout(Duration.ofSeconds(readTimeout)).errorHandler(new GlobalErrorHandler()).build();
 		URI uri = builder.build().encode(StandardCharsets.UTF_8).toUri();
 		Throwable throwable = null;
-		//***************************************
-		MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter = new MappingJackson2HttpMessageConverter();
-		mappingJackson2HttpMessageConverter.setSupportedMediaTypes(Arrays.asList(MediaType.APPLICATION_JSON, MediaType.APPLICATION_OCTET_STREAM));
-		mappingJackson2HttpMessageConverter.setObjectMapper(objectMapper);
-		restTemplate.getMessageConverters().add(mappingJackson2HttpMessageConverter);
-		//***************************************
 
 		try {
 			ResponseEntity responseEntity = null;
