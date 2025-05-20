@@ -6,8 +6,8 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.concurrent.TimeUnit;
 
+// TODO: 20/05/2025 this class need to be revised
 public class EvictionPolicy implements Runnable {
-
 	private Logger logger = LogManager.getLogger(EvictionPolicy.class);
 	private PoolingHttpClientConnectionManager connectionManager;
 	private boolean shutdown = false;
@@ -36,7 +36,7 @@ public class EvictionPolicy implements Runnable {
 
 	public void setShutdown(boolean shutdown) {
 		this.shutdown = shutdown;
-		synchronized (this){
+		synchronized (this) {
 			notifyAll();
 		}
 	}
