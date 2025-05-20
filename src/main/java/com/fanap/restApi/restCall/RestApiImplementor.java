@@ -23,6 +23,9 @@ public class RestApiImplementor implements RestApi {
 	private RequestConfig requestConfig;
 	private HttpClientBuilder httpClientBuilder;
 	private RestTemplate restTemplate;
+	
+	private EvictionPolicy evictionPolicy;
+	private Thread evictionThread;
 
 	@Override
 	public RestApi setPool(PoolingHttpClientConnectionManager poolingHttpClientConnectionManager) {
@@ -102,8 +105,17 @@ public class RestApiImplementor implements RestApi {
 	}
 
 	@Override
-	public RestApi setValidateAfterInactivity(int validateAfterInactivity) {
-		return null;
+	public void startConnectionEvictionThread(int intervalTime) {
+		evictionPolicy = new EvictionPolicy(poolingHttpClientConnectionManager);
+		// TODO: 20/05/2025  this method implemented but need to discussion
+		evictionThread = new Thread(evictionPolicy);
+		evictionThread.start();
+	}
+
+	@Override
+	public void stopConnectionEvictionThread(int intervalTime) {
+		// TODO: 20/05/2025 need to refactor
+		evictionPolicy.setShutdown(true);
 	}
 
 }

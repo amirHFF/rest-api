@@ -22,8 +22,8 @@ public interface RestApi {
 
 	RestTemplate buildRestTemplate();
 
-	RestApi setValidateAfterInactivity(int validateAfterInactivity);
+	void startConnectionEvictionThread(int intervalTime);
 
-
+	void stopConnectionEvictionThread(int intervalTime);
 
 }
