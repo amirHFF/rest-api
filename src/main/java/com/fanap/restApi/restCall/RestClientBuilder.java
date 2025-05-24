@@ -5,12 +5,18 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
+import java.util.List;
+
 public interface RestClientBuilder {
 	RestClientBuilder create(String uri);
 
 	RestClientBuilder setBaseUrl(String url);
 
 	RestClientBuilder setMethod(HttpMethod method);
+
+	RestClientBuilder setHeader(String key , String... value);
+
+	RestClientBuilder setHeader(String key , List<String> value);
 
 	RestClientBuilder setQueryParam(String key, Object value);
 
