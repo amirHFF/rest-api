@@ -44,6 +44,6 @@ public interface RestClientBuilder {
 
 	<T> T build(ParameterizedTypeReference<T> responseType);
 
-	<T> T ExternalBuild(ParameterizedTypeReference<T> responseType);
+	<T> T externalBuild(ParameterizedTypeReference<T> responseType);
 
 }

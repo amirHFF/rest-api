@@ -18,18 +18,18 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class RestClient implements RestClientBuilder {
 
-	private final HttpHeaders headers = new HttpHeaders();
-	private HttpHost httpHost;
-	private final MultiValueMap<String, Object> forms = new LinkedMultiValueMap<>();
-	private final Map<String, List<Object>> queryParams = new HashMap<>();
-	private final Map<String, Object> pathParams = new HashMap<>();
+	private HttpHeaders headers = new HttpHeaders();
+	private HttpHeaders fixedHeaders = new HttpHeaders();
+	private final HttpHost httpHost;
+	private MultiValueMap<String, Object> forms = new LinkedMultiValueMap<>();
+	private Map<String, List<Object>> queryParams = new HashMap<>();
+	private Map<String, Object> pathParams = new HashMap<>();
 	private final ObjectMapper objectMapper;
 	private HttpMethod method = HttpMethod.GET;
 	private String url;
@@ -40,7 +40,7 @@ public class RestClient implements RestClientBuilder {
 	private Consumer<Throwable> consumer;
 	private BiConsumer<Integer, HttpHeaders> responseHeadersConsumer;
 
-	private final LogDto logDto ;
+	private LogDto logDto ;
 	private final RestTemplate restTemplate;
 
 	public RestClient(RestTemplate restTemplate , HttpHost httpHost) {
@@ -260,6 +260,18 @@ public class RestClient implements RestClientBuilder {
 		}
 		return this;
 	}
+
+	public RestClient setFixedHeader(String key, String... value) {
+		if (value != null) {
+			for (String val : value) {
+				if (val != null) {
+					this.fixedHeaders.set(key, val);
+				}
+			}
+		}
+		return this;
+	}
+
 	private HttpClient getHttpClientFromRestTemplate(RestTemplate restTemplate) {
 		if (restTemplate.getRequestFactory() instanceof HttpComponentsClientHttpRequestFactory) {
 			HttpComponentsClientHttpRequestFactory requestFactory =
@@ -269,6 +281,7 @@ public class RestClient implements RestClientBuilder {
 		throw new IllegalStateException("RestTemplate is not configured with Apache HttpClient");
 	}
 	private Object caller(Object type) {
+		responseHeadersConsumer = null;
 
 		HttpEntity entity;
 		if (httpHost != null){
@@ -276,6 +289,9 @@ public class RestClient implements RestClientBuilder {
 		}
 		if (this.baseUrl != null) {
 			this.url = this.baseUrl + this.url;
+		}
+		if (fixedHeaders.size() >0) {
+			fixedHeaders.forEach(headers::addAll);
 		}
 		if (this.body != null) {
 			entity = new HttpEntity<>(this.body, this.headers);
@@ -332,13 +348,16 @@ public class RestClient implements RestClientBuilder {
 		} catch (Throwable t) {
 			throwable = t;
 		} finally {
+			clear();
 			this.catchError(throwable);
 			return response;
 		}
 	}
 
 	public <T> T externalBuild(Class<T> clazz) {
-		return (T) caller(clazz);
+		T result =  (T) caller(clazz);
+		clear();
+		return result;
 	}
 
 	public <T> T build(ParameterizedTypeReference<T> responseType) {
@@ -347,10 +366,25 @@ public class RestClient implements RestClientBuilder {
 		if (referenceNumber != null) {
 			setHeader("referenceNumber", referenceNumber);
 		}
-		return (T) caller(responseType);
+		T result =  (T) caller(responseType);
+		clear();
+		return result;
 	}
 
-	public <T> T ExternalBuild(ParameterizedTypeReference<T> responseType) {
-		return (T) caller(responseType);
+	public <T> T externalBuild(ParameterizedTypeReference<T> responseType) {
+		T result =  (T) caller(responseType);
+		clear();
+		return result;
+	}
+
+	private void clear(){
+		this.headers = new HttpHeaders();
+		this.queryParams = new HashMap<>();
+		this.pathParams = new HashMap<>();
+		this.forms = new LinkedMultiValueMap<>();
+		this.method = HttpMethod.GET;
+		this.url = "";
+		this.logDto = new LogDto();
+
 	}
 }
