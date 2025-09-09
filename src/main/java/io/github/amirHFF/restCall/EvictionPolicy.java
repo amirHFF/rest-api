@@ -1,4 +1,4 @@
-package com.fanap.restApi.restCall;
+package io.github.amirHFF.restCall;
 
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.logging.log4j.LogManager;

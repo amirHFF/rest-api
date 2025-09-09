@@ -1,6 +1,5 @@
-package com.fanap.restApi.restCall;
+package io.github.amirHFF.restCall;
 
-import org.apache.http.conn.routing.HttpRoute;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;

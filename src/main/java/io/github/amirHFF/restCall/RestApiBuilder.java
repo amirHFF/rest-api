@@ -1,4 +1,4 @@
-package com.fanap.restApi.restCall;
+package io.github.amirHFF.restCall;
 
 import org.apache.http.HttpHost;
 import org.springframework.web.client.RestTemplate;

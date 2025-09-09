@@ -1,4 +1,4 @@
-package com.fanap.restApi.log;
+package io.github.amirHFF.log;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;

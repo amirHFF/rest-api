@@ -1,4 +1,4 @@
-package com.fanap.restApi.response;
+package io.github.amirHFF.response;
 
 public abstract class Response {
 

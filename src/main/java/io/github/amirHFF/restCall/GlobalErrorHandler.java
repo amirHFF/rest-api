@@ -1,4 +1,4 @@
-package com.fanap.restApi.restCall;
+package io.github.amirHFF.restCall;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.ClientHttpResponse;

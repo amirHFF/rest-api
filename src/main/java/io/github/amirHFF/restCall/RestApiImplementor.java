@@ -1,4 +1,4 @@
-package com.fanap.restApi.restCall;
+package io.github.amirHFF.restCall;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.http.ConnectionReuseStrategy;
@@ -7,7 +7,6 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;

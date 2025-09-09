@@ -1,7 +1,7 @@
-package com.fanap.restApi.restCall;
+package io.github.amirHFF.restCall;
 
-import com.fanap.restApi.curl.CurlGenerator;
-import com.fanap.restApi.log.LogDto;
+import io.github.amirHFF.curl.CurlGenerator;
+import io.github.amirHFF.log.LogDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.http.HttpHost;

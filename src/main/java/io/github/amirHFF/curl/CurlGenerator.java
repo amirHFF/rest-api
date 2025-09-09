@@ -1,4 +1,4 @@
-package com.fanap.restApi.curl;
+package io.github.amirHFF.curl;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;

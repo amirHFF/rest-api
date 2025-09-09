@@ -1,4 +1,7 @@
-import com.fanap.restApi.restCall.*;
+import io.github.amirHFF.restCall.MediumThroughputRestApi;
+import io.github.amirHFF.restCall.RestApiBuilder;
+import io.github.amirHFF.restCall.RestClient;
+import io.github.amirHFF.restCall.RestClientBuilder;
 import org.apache.http.HttpHost;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.web.client.RestTemplate;
