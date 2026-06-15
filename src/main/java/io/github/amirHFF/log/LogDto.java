@@ -6,28 +6,38 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class LogDto {
-	private String title;
+	private String endpoint;
+	private String responseTitle;
 	private String description;
-	private String referenceId;
+	private String referenceNumber;
 	private String curl;
 	private long timeStamp;
 	private Long executionTime;
 
-	public String getTitle() {
-		return title;
+	public String getEndpoint() {
+		return endpoint;
 	}
 
-	public LogDto setTitle(String title) {
-		this.title = title;
+	public LogDto setEndpoint(String endpoint) {
+		this.endpoint = endpoint;
 		return this;
 	}
 
-	public String getReferenceId() {
-		return referenceId;
+	public String getResponseTitle() {
+		return responseTitle;
 	}
 
-	public LogDto setReferenceId(String referenceId) {
-		this.referenceId = referenceId;
+	public LogDto setResponseTitle(String responseTitle) {
+		this.responseTitle = responseTitle;
+		return this;
+	}
+
+	public String getReferenceNumber() {
+		return referenceNumber;
+	}
+
+	public LogDto setReferenceNumber(String referenceNumber) {
+		this.referenceNumber = referenceNumber;
 		return this;
 	}
 

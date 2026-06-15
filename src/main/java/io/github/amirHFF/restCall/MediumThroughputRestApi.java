@@ -1,39 +1,56 @@
 package io.github.amirHFF.restCall;
 
+import java.util.concurrent.TimeUnit;
 import org.apache.http.HttpHost;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.impl.DefaultConnectionReuseStrategy;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.web.client.RestTemplate;
-
-import java.util.concurrent.TimeUnit;
 
 public class MediumThroughputRestApi implements RestApiBuilder {
 
-	private final int connectionTimeToLiveInSecond = 120;
-	private final int maxTotalConnection = 10;
-	private final int maxConnectionPerRoute = 10;
-	private final int keepAlive = 50 * 1000;
-	private final int evictIdleConnectionsTime = 30 * 1000;
+	private int connectionTimeToLiveInSecond = 120;
+	private int maxTotalConnection = 10;
+	private int maxConnectionPerRoute = 10;
+	private int keepAlive = 50 * 1000;
+	private int evictIdleConnectionsTime = 30 * 1000;
 
 	//	Determines how often idle connections in the pool should be validated before being reused
-	private final int validateAfterInactivityTime = 5 * 1000;
+	private int validateAfterInactivityTime = 5 * 1000;
 
 	//	The timeout for establishing a TCP connection to the server.
-	private final int connectionTimeout = 30 * 1000;
+	private int connectionTimeout = 30 * 1000;
 
 	//	The timeout between when a connection is established and when the client receives the first response byte.
-	private final int readTimeOut = 5 * 1000;
+	private int readTimeOut = 5 * 1000;
 
 	//	The timeout for waiting for data between packets during continuous data transfer
-	private final int socketTimeout = 5 * 1000;
-	private final int connectionRequestTimeOut = 2 * 1000;
+	private int socketTimeout = 5 * 1000;
+	private int connectionRequestTimeOut = 2 * 1000;
 	private RestApi restApi = new RestApiImplementor();
 
+	public MediumThroughputRestApi() {
+	}
+
+	public MediumThroughputRestApi(int connectionPoolSize , int connectionTimeout , int SocketTimeout ,int readTimeOut) {
+		this.maxTotalConnection = connectionPoolSize;
+		this.maxConnectionPerRoute = connectionPoolSize;
+		this.connectionTimeout = connectionTimeout;
+		this.socketTimeout = SocketTimeout;
+		this.readTimeOut = readTimeOut;
+	}
+
+	public MediumThroughputRestApi(int connectionPoolSize , int connectionTimeout , int SocketTimeout  , int connectionRequestTimeOut ,int readTimeOut) {
+		this.maxTotalConnection = connectionPoolSize;
+		this.maxConnectionPerRoute = connectionPoolSize;
+		this.connectionTimeout = connectionTimeout;
+		this.socketTimeout = SocketTimeout;
+		this.connectionRequestTimeOut = connectionRequestTimeOut;
+		this.readTimeOut = readTimeOut;
+	}
 	@Override
-	public RestTemplate build(HttpHost httpHost) {
+	public RestClientSeed build(HttpHost httpHost) {
 		PoolingHttpClientConnectionManager pooling = new PoolingHttpClientConnectionManager(connectionTimeToLiveInSecond, TimeUnit.SECONDS);
 		pooling.setMaxTotal(maxTotalConnection);
 		pooling.setValidateAfterInactivity(validateAfterInactivityTime);
@@ -55,6 +72,87 @@ public class MediumThroughputRestApi implements RestApiBuilder {
 		restApi.setConnectionReuse(DefaultConnectionReuseStrategy.INSTANCE);
 
 		restApi.buildHttpClient();
-		return restApi.buildRestTemplate();
+		RestClientSeed restClientSeed = new RestClientSeed(restApi.buildRestTemplate() , httpHost);
+		return restClientSeed;
+	}
+
+	public int getConnectionTimeToLiveInSecond() {
+		return connectionTimeToLiveInSecond;
+	}
+
+	public void setConnectionTimeToLiveInSecond(int connectionTimeToLiveInSecond) {
+		this.connectionTimeToLiveInSecond = connectionTimeToLiveInSecond;
+	}
+
+	public int getMaxTotalConnection() {
+		return maxTotalConnection;
+	}
+
+	public void setMaxTotalConnection(int maxTotalConnection) {
+		this.maxTotalConnection = maxTotalConnection;
+	}
+
+	public int getMaxConnectionPerRoute() {
+		return maxConnectionPerRoute;
+	}
+
+	public void setMaxConnectionPerRoute(int maxConnectionPerRoute) {
+		this.maxConnectionPerRoute = maxConnectionPerRoute;
+	}
+
+	public int getKeepAlive() {
+		return keepAlive;
+	}
+
+	public void setKeepAlive(int keepAlive) {
+		this.keepAlive = keepAlive;
+	}
+
+	public int getEvictIdleConnectionsTime() {
+		return evictIdleConnectionsTime;
+	}
+
+	public void setEvictIdleConnectionsTime(int evictIdleConnectionsTime) {
+		this.evictIdleConnectionsTime = evictIdleConnectionsTime;
+	}
+
+	public int getValidateAfterInactivityTime() {
+		return validateAfterInactivityTime;
+	}
+
+	public void setValidateAfterInactivityTime(int validateAfterInactivityTime) {
+		this.validateAfterInactivityTime = validateAfterInactivityTime;
+	}
+
+	public int getConnectionTimeout() {
+		return connectionTimeout;
+	}
+
+	public void setConnectionTimeout(int connectionTimeout) {
+		this.connectionTimeout = connectionTimeout;
+	}
+
+	public int getReadTimeOut() {
+		return readTimeOut;
+	}
+
+	public void setReadTimeOut(int readTimeOut) {
+		this.readTimeOut = readTimeOut;
+	}
+
+	public int getSocketTimeout() {
+		return socketTimeout;
+	}
+
+	public void setSocketTimeout(int socketTimeout) {
+		this.socketTimeout = socketTimeout;
+	}
+
+	public int getConnectionRequestTimeOut() {
+		return connectionRequestTimeOut;
+	}
+
+	public void setConnectionRequestTimeOut(int connectionRequestTimeOut) {
+		this.connectionRequestTimeOut = connectionRequestTimeOut;
 	}
 }

@@ -1,10 +1,9 @@
 package io.github.amirHFF.restCall;
 
+import java.util.concurrent.TimeUnit;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.util.concurrent.TimeUnit;
 
 // TODO: 20/05/2025 this class need to be revised
 public class EvictionPolicy implements Runnable {

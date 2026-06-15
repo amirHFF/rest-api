@@ -1,6 +1,7 @@
 package io.github.amirHFF.restCall;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.amirHFF.util.JsonUtil;
+import java.util.Arrays;
 import org.apache.http.ConnectionReuseStrategy;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -11,8 +12,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
-
-import java.util.Arrays;
 
 public class RestApiImplementor implements RestApi {
 
@@ -65,17 +64,18 @@ public class RestApiImplementor implements RestApi {
 	@Override
 	public RestApi buildHttpClient() {
 		if (poolingHttpClientConnectionManager == null) {
-			throw new RuntimeException("poolManager is empty");
+			throw new IllegalStateException("PoolingHttpClientConnectionManager is not set");
 		}
 		if (factory == null) {
-			throw new RuntimeException("factory is empty");
+			throw new IllegalStateException("factory is empty");
 
 		}
 		if (httpClientBuilder == null) {
-			throw new RuntimeException("httpClientBuilder is empty");
+			throw new IllegalStateException("httpClientBuilder is empty");
 		}
 		httpClient = httpClientBuilder.setConnectionManager(poolingHttpClientConnectionManager)
 				.setDefaultRequestConfig(requestConfig).build();
+
 		factory.setHttpClient(httpClient);
 		return this;
 	}
@@ -83,21 +83,21 @@ public class RestApiImplementor implements RestApi {
 	@Override
 	public RestTemplate buildRestTemplate() {
 		if (poolingHttpClientConnectionManager == null) {
-			throw new RuntimeException("poolManager is empty");
+			throw new IllegalStateException("PoolingHttpClientConnectionManager is not set");
 		}
 		if (factory == null) {
-			throw new RuntimeException("factory is empty");
+			throw new IllegalStateException("factory is empty");
 
 		}
 		if (httpClient == null) {
-			throw new RuntimeException("httpClient is empty");
+			throw new IllegalStateException("httpClient is empty");
 		}
 		 restTemplate = new RestTemplate(factory);
-		restTemplate.setErrorHandler(new GlobalErrorHandler());
+		restTemplate.setErrorHandler(new RequestErrorHandler());
 
 		MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter = new MappingJackson2HttpMessageConverter();
 		mappingJackson2HttpMessageConverter.setSupportedMediaTypes(Arrays.asList(MediaType.APPLICATION_JSON, MediaType.APPLICATION_OCTET_STREAM));
-		mappingJackson2HttpMessageConverter.setObjectMapper(new ObjectMapper());
+		mappingJackson2HttpMessageConverter.setObjectMapper(JsonUtil.getInstance());
 		restTemplate.getMessageConverters().add(mappingJackson2HttpMessageConverter);
 
 		return restTemplate;

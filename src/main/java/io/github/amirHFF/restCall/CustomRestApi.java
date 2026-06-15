@@ -1,14 +1,12 @@
 package io.github.amirHFF.restCall;
 
+import java.util.concurrent.TimeUnit;
 import org.apache.http.HttpHost;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.impl.DefaultConnectionReuseStrategy;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.web.client.RestTemplate;
-
-import java.util.concurrent.TimeUnit;
 
 public class CustomRestApi implements RestApiBuilder {
 
@@ -71,7 +69,7 @@ public class CustomRestApi implements RestApiBuilder {
 	}
 
 	@Override
-	public RestTemplate build(HttpHost httpHost) {
+	public RestClientSeed build(HttpHost httpHost) {
 		PoolingHttpClientConnectionManager pooling = new PoolingHttpClientConnectionManager(connectionTimeToLiveInSecond, TimeUnit.SECONDS);
 		pooling.setMaxTotal(maxTotalConnection);
 		pooling.setValidateAfterInactivity(validateAfterInactivityTime);
@@ -93,7 +91,8 @@ public class CustomRestApi implements RestApiBuilder {
 		restApi.setConnectionReuse(DefaultConnectionReuseStrategy.INSTANCE);
 
 		restApi.buildHttpClient();
-		return restApi.buildRestTemplate();
+		RestClientSeed restClientSeed = new RestClientSeed(restApi.buildRestTemplate() , httpHost);
+		return restClientSeed;
 	}
 
 }
